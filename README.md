@@ -263,3 +263,31 @@ Tasks:
 4. Open the Pod in a browser tab through `kubectl port-forward`.
 5. Delete the cluster and make it again from the file.
 6. Push the two files on a branch.
+
+### Meeting 12: Kubernetes, Deployments and Services
+
+A Deployment keeps the number of Pods you ask for and replaces a Pod that is deleted. A Service gives the Pods that carry a label one name and one port.
+
+If you missed this meeting: follow the Meeting 11 block first (the install lines and its two files), then run these lines in a new Codespace:
+
+```bash
+kind create cluster --config kubernetes/kind-config.yaml --wait 5m
+docker build -t tasks-api:local services/tasks-api
+docker image save --platform linux/amd64 --output /tmp/tasks-api.tar tasks-api:local
+kind load image-archive /tmp/tasks-api.tar
+docker build -t title-normalizer:local services/title-normalizer
+docker image save --platform linux/amd64 --output /tmp/title-normalizer.tar title-normalizer:local
+kind load image-archive /tmp/title-normalizer.tar
+```
+
+Then copy these as whole files and apply them by name, each Deployment before its Service: `kubernetes/tasks-api-deployment.yaml`, `kubernetes/tasks-api-service.yaml`, `kubernetes/title-normalizer-deployment.yaml` and `kubernetes/title-normalizer-service.yaml` (no file you already have changes). The cluster is gone with the Codespace. None of this is homework.
+
+Docs: [Kubernetes: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/), [Kubernetes: Service](https://kubernetes.io/docs/concepts/services-networking/service/), [DNS for Services and Pods](https://kubernetes.io/docs/concepts/services-networking/dns-pod-service/), [kubectl reference](https://kubernetes.io/docs/reference/kubectl/), [kubectl port-forward](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_port-forward/)
+
+Tasks:
+
+1. Write a Deployment for `tasks-api` with 3 copies and delete one Pod.
+2. Write a Service for `tasks-api` and open it with `kubectl port-forward`.
+3. Deploy `title-normalizer` the same way.
+4. Give `tasks-api` the `NORMALIZER_URL` of that Service and create a task.
+5. Push the four files on a branch.
