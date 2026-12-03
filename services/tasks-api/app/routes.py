@@ -9,12 +9,12 @@ def health():
 
 
 @bp.get("/readyz")
-def health():
+def ready():
     time.sleep(30)
     return jsonify(status="ok")
 
 @bp.get("/livez")
-def health():
+def live():
     return jsonify(status="ok")
 
 @bp.get("/tasks")
