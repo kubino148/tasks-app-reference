@@ -1,5 +1,5 @@
 from flask import Blueprint, current_app, jsonify, request
-
+import time
 bp = Blueprint("tasks", __name__)
 
 
@@ -7,6 +7,15 @@ bp = Blueprint("tasks", __name__)
 def health():
     return jsonify(status="ok")
 
+
+@bp.get("/readyz")
+def health():
+    time.sleep(30)
+    return jsonify(status="ok")
+
+@bp.get("/livez")
+def health():
+    return jsonify(status="ok")
 
 @bp.get("/tasks")
 def list_tasks():
