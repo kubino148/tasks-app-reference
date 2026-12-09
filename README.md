@@ -337,3 +337,60 @@ Tasks:
 5. Push the files on a branch.
 6. Point a probe at a path the app does not have and read what the Pods do.
 7. Name a Secret that does not exist and read what the Pod says.
+
+### Meeting 14: Kubernetes, nodes, resources and scaling
+
+A cluster can have several nodes. A Pod says what it needs (requests) and what it may take (limits), and the scheduler picks a node for it. A HorizontalPodAutoscaler adds and removes Pods by load.
+
+You start in a new repo of your own, made from this one. Nothing is copied by hand.
+
+1. Open `https://github.com/kubino148/tasks-app-reference`, click Use this template, then choose Create a new repository (not Open in a codespace).
+2. Owner: your own account. Leave Include all branches off. Name: anything you have not used before, with letters, digits, `.`, `-` or `_` and no spaces.
+3. On your new repo click Code, then Codespaces, and create a codespace on `main` (the default machine).
+4. In the Codespace terminal:
+
+```bash
+bash scripts/install-kind.sh
+kubectl get nodes
+```
+
+5. Create the Secret and apply the five files (not the whole folder), ConfigMap first:
+
+```bash
+kubectl create secret generic tasks-api-token --from-literal=API_TOKEN=workshop
+kubectl apply -f kubernetes/tasks-api-configmap.yaml
+kubectl apply -f kubernetes/tasks-api-deployment.yaml
+kubectl apply -f kubernetes/title-normalizer-deployment.yaml
+kubectl apply -f kubernetes/tasks-api-service.yaml
+kubectl apply -f kubernetes/title-normalizer-service.yaml
+kubectl get pods
+```
+
+6. In a second terminal run `kubectl port-forward deployment/tasks-api 8080:5000`, then in the first:
+
+```bash
+curl -i -X POST localhost:8080/tasks -H 'Content-Type: application/json' -d '{"title":"buy milk"}'
+curl -i -X POST localhost:8080/tasks -H 'Content-Type: application/json' -H 'Authorization: Bearer workshop' -d '{"title":"buy milk"}'
+```
+
+Press Ctrl-C in the second terminal when you are done.
+
+7. metrics-server (a test setup, not for production):
+
+```bash
+kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/download/v0.9.1/components.yaml
+kubectl patch deployment metrics-server -n kube-system --type=json -p '[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+kubectl top nodes
+```
+
+8. A load Pod, for later (the line from the lesson):
+
+```bash
+kubectl run load --image=tasks-api:local --image-pull-policy=Never --restart=Never --command -- python -c "import threading, time, urllib.request as u
+def w():
+    while True:
+        u.urlopen('http://tasks-api:5000/tasks').read(); time.sleep(0.01)
+for _ in range(4): threading.Thread(target=w).start()"
+```
+
+Docs: [Resource management for Pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/), [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/), [HorizontalPodAutoscaler walkthrough](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server#readme), [kind: configuration](https://kind.sigs.k8s.io/docs/user/configuration/), [Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
