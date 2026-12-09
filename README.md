@@ -14,14 +14,19 @@ If `title-normalizer` is down, `tasks-api` still creates the task with the raw t
 tasks-api:
 
 - `GET /health`
+- `GET /livez` returns 200 while the process runs
+- `GET /readyz` returns 503 until `READY_AFTER_SECONDS` seconds have passed since start, then 200
 - `GET /tasks`
 - `POST /tasks` with `{"title": "..."}`: 201, or 400 for an empty title or a non-JSON body
 - `GET /tasks/<id>`: 200 or 404
 - `DELETE /tasks/<id>`: 204 or 404
+- `POST /tasks` and `DELETE /tasks/<id>` return 401 when `API_TOKEN` is set and the `Authorization: Bearer <token>` header is missing or wrong
 
 title-normalizer:
 
 - `GET /health`
+- `GET /livez` returns 200 while the process runs
+- `GET /readyz` returns 503 until `READY_AFTER_SECONDS` seconds have passed since start, then 200
 - `POST /invoke` with `{"title": "  buy   milk "}` returns `{"title": "Buy milk"}`; 400 if `title` is not a string
 
 ## Run (two terminals)
@@ -291,3 +296,44 @@ Tasks:
 3. Deploy `title-normalizer` the same way.
 4. Give `tasks-api` the `NORMALIZER_URL` of that Service and create a task.
 5. Push the four files on a branch.
+
+### Meeting 13: Kubernetes, config and health
+
+A ConfigMap and a Secret keep settings and a value outside the image, and probes tell the cluster whether a Pod is alive and whether it is ready. The apps now read `API_TOKEN` and `READY_AFTER_SECONDS` and answer `/livez` and `/readyz`.
+
+Check first: `ls services/tasks-api/app/metrics.py` and `grep prometheus services/tasks-api/requirements.txt`. If either fails, copy `metrics.py` and `requirements.txt` as whole files from the Meeting 9 block first.
+
+Copy these four files as whole files (they replace yours):
+
+```bash
+curl -fsSL -o services/tasks-api/app/__init__.py https://raw.githubusercontent.com/kubino148/tasks-app-reference/main/services/tasks-api/app/__init__.py
+curl -fsSL -o services/tasks-api/app/routes.py https://raw.githubusercontent.com/kubino148/tasks-app-reference/main/services/tasks-api/app/routes.py
+curl -fsSL -o services/title-normalizer/app/__init__.py https://raw.githubusercontent.com/kubino148/tasks-app-reference/main/services/title-normalizer/app/__init__.py
+curl -fsSL -o services/title-normalizer/app/routes.py https://raw.githubusercontent.com/kubino148/tasks-app-reference/main/services/title-normalizer/app/routes.py
+```
+
+Then read and run the script (it installs kind, creates the cluster from `kubernetes/kind-config.yaml` and builds and loads both images):
+
+```bash
+curl -fsSL -o /tmp/install-kind.sh https://raw.githubusercontent.com/kubino148/tasks-app-reference/main/scripts/install-kind.sh
+cat /tmp/install-kind.sh
+bash /tmp/install-kind.sh
+```
+
+Read the script before you run it.
+
+Then apply the four Deployment and Service files of the Meeting 12 block, Deployments first.
+
+If you missed this meeting: follow the Meeting 9, 11 and 12 blocks first (`metrics.py`, `kubernetes/kind-config.yaml`, both Dockerfiles and the four Meeting 12 files), then the lines above (the script replaces the create, build, save and load lines of the Meeting 11 and 12 blocks). Then copy `kubernetes/tasks-api-configmap.yaml`, `kubernetes/tasks-api-deployment.yaml` and `kubernetes/title-normalizer-deployment.yaml` as whole files (the two Deployment files replace yours; the `NORMALIZER_URL` line moved into the ConfigMap). Create the Secret with `kubectl create secret generic tasks-api-token --from-literal=API_TOKEN=<any value>` (no file), apply the ConfigMap, then the two Deployment files. The cluster is gone with the Codespace. None of this is homework.
+
+Docs: [Kubernetes: ConfigMaps](https://kubernetes.io/docs/concepts/configuration/configmap/), [Kubernetes: Secrets](https://kubernetes.io/docs/concepts/configuration/secret/), [Configure Liveness, Readiness and Startup Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/), [Configure a Pod to Use a ConfigMap](https://kubernetes.io/docs/tasks/configure-pod-container/configure-pod-configmap/), [kubectl rollout restart](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_rollout/kubectl_rollout_restart/)
+
+Tasks:
+
+1. Write a ConfigMap and load it into `tasks-api` with `envFrom`.
+2. Create a Secret and read it as `API_TOKEN`.
+3. Read one ConfigMap key into `title-normalizer` and add liveness and readiness probes to both Deployments.
+4. Change the ConfigMap and make the Pods read it.
+5. Push the files on a branch.
+6. Point a probe at a path the app does not have and read what the Pods do.
+7. Name a Secret that does not exist and read what the Pod says.
