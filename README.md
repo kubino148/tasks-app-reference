@@ -403,3 +403,28 @@ Tasks:
 4. Push the files on a branch of your own repo.
 5. Raise a CPU request and limit together until a Pod stays Pending and read the last Event.
 6. Scale `title-normalizer` to six copies and read how the Pods spread over the nodes.
+
+### Meeting 15: Kubernetes, packaging with Helm
+
+Helm is a package manager for Kubernetes. A chart is a folder of templates and values, and a release is one installed copy of a chart in a cluster.
+
+You start in a new repo of your own, made from this one. Nothing is copied by hand.
+
+1. Open `https://github.com/kubino148/tasks-app-reference`, click Use this template, then choose Create a new repository (not Open in a codespace).
+2. Owner: your own account. Leave Include all branches off. Name: anything you have not used before, with letters, digits, `.`, `-` or `_` and no spaces.
+3. On your new repo click Code, then Codespaces, and create a codespace on `main` (the default machine).
+4. In the Codespace terminal (the script also installs Helm):
+
+```bash
+bash scripts/install-kind.sh
+kubectl get nodes
+helm version
+```
+
+5. Create the Secret (it is not in any file):
+
+```bash
+kubectl create secret generic tasks-api-token --from-literal=API_TOKEN=workshop
+```
+
+Docs: [Using Helm](https://helm.sh/docs/intro/using_helm/)
