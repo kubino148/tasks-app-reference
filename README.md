@@ -394,3 +394,12 @@ for _ in range(4): threading.Thread(target=w).start()"
 ```
 
 Docs: [Resource management for Pods and containers](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/), [Horizontal Pod Autoscaling](https://kubernetes.io/docs/concepts/workloads/autoscaling/horizontal-pod-autoscale/), [HorizontalPodAutoscaler walkthrough](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale-walkthrough/), [metrics-server](https://github.com/kubernetes-sigs/metrics-server#readme), [kind: configuration](https://kind.sigs.k8s.io/docs/user/configuration/), [Creating a repository from a template](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-repository-from-a-template).
+
+Tasks:
+
+1. Write `requests` and `limits` for both Deployments and read which node each Pod landed on.
+2. Write a HorizontalPodAutoscaler for `tasks-api`.
+3. Run a load Pod and watch the replicas rise and fall.
+4. Push the files on a branch of your own repo.
+5. Raise a CPU request and limit together until a Pod stays Pending and read the last Event.
+6. Scale `title-normalizer` to six copies and read how the Pods spread over the nodes.
