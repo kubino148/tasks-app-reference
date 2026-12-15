@@ -427,4 +427,18 @@ helm version
 kubectl create secret generic tasks-api-token --from-literal=API_TOKEN=workshop
 ```
 
-Docs: [Using Helm](https://helm.sh/docs/intro/using_helm/)
+Docs: [Using Helm](https://helm.sh/docs/intro/using_helm/), [Charts](https://helm.sh/docs/topics/charts/), [Values Files](https://helm.sh/docs/chart_template_guide/values_files/), [helm lint](https://helm.sh/docs/helm/helm_lint/), [helm template](https://helm.sh/docs/helm/helm_template/), [helm install](https://helm.sh/docs/helm/helm_install/), [Installing Helm](https://helm.sh/docs/intro/install/), [kubectl diff](https://kubernetes.io/docs/reference/kubectl/generated/kubectl_diff/)
+
+Tasks:
+
+1. Create `helm/tasks-app/` with a `Chart.yaml` and a `templates/` folder holding the five object files, and read the chart with `helm lint` and `helm template`.
+2. Move the image tag, the replica count and the resources of both Deployments into a values file.
+3. Move the service ports, the `NORMALIZER_URL` and the `READY_AFTER_SECONDS` values into the values file.
+4. Template the autoscaler: min, max and the CPU target in values, switched off by default, with `replicas` of the `tasks-api` Deployment left out while it is on (a simple `if`).
+5. Install the chart as a release and read `helm list` and the Pods.
+6. Upgrade the release to a new replica count and read `helm history`.
+7. Upgrade it with an image tag that does not exist and read what the Pods say.
+8. Roll back to the last good revision and read the history again.
+9. Turn the autoscaler on with `--set` and read `kubectl get hpa` (without metrics-server the targets are unknown; install it as in the Meeting 14 block above).
+10. Write a values file per environment, with fewer replicas and smaller resources, and install with it.
+11. Render the chart with a changed value and compare it with the cluster using `helm template` and `kubectl diff`.
